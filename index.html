@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
+    <title>F M SIM DB | Clean & Secure</title>
+    <style>
+        /* --- FM DARK BROWN THEME WITH STRONG VISIBLE LINING --- */
+        :root {
+            --bg-deep: #0a0503; /* Darker black-brown */
+            --bg-dark: #1a120e;
+            --bg-panel: #241e1b;
+            --bg-card: #2c2521;
+            --surface: #3a312c;
+            --border: #5a4a42;
+            --border-light: #7a655c;
+            
+            /* Premium Button Colours */
+            --btn-primary: #c49a6c;
+            --btn-primary-dark: #a87b53;
+            --btn-primary-light: #dbb48c;
+            --btn-gradient: linear-gradient(145deg, #c49a6c, #a87b53);
+            
+            /* Scan Colors */
+            --scan-line: rgba(196, 154, 108, 0.6);
+            
+            --text-primary: #fef6e6;
+            --text-secondary: #e6d5c0;
+            --text-muted: #b8a99a;
+            
+            --shadow: 0 15px 35px rgba(0,0,0,0.6);
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --font-ui: 'Inter', -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            line-height: 1.4;
+            width: 100%;
+        }
+
+        /* --- STRONG VISIBLE BROWN LINING BACKGROUND --- */
+        /* Grid lines - vertical & horizontal - STRONG VISIBLE */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to right, rgba(196, 154, 108, 0.35) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(196, 154, 108, 0.35) 1px, transparent 1px);
+            background-size: 25px 25px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Diagonal lines - STRONG VISIBLE */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 12px,
+                rgba(196, 154, 108, 0.18) 12px,
+                rgba(196, 154, 108, 0.18) 24px
+            );
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Extra dense lining - more visibility */
+        .brown-lining {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 15px, rgba(196, 154, 108, 0.12) 15px, rgba(196, 154, 108, 0.12) 16px),
+                repeating-linear-gradient(90deg, transparent, transparent 15px, rgba(196, 154, 108, 0.12) 15px, rgba(196, 154, 108, 0.12) 16px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Thick accent lines for more visibility */
+        .accent-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to right, rgba(196, 154, 108, 0.1) 2px, transparent 2px),
+                linear-gradient(to bottom, rgba(196, 154, 108, 0.1) 2px, transparent 2px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* --- SIMPLE SCAN ANIMATION --- */
+        .scan-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.2;
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--btn-primary), #fff, var(--btn-primary), transparent);
+            box-shadow: 0 0 20px var(--btn-primary);
+            animation: scanMove 5s linear infinite;
+        }
+
+        @keyframes scanMove {
+            0% { top: 0%; opacity: 0.4; }
+            50% { top: 100%; opacity: 0.9; }
+            100% { top: 0%; opacity: 0.4; }
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .app-container {
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0.75rem 0.75rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 20;
+        }
+
+        /* --- NAVBAR --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(196, 154, 108, 0.3);
+            flex-wrap: nowrap;
+            gap: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .brand svg {
+            width: 22px;
+            height: 22px;
+            stroke: var(--btn-primary);
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 8px rgba(196, 154, 108, 0.5));
+        }
+
+        .brand span {
+            background: linear-gradient(135deg, #fef6e6, var(--btn-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            font-size: 1.1rem;
+            white-space: nowrap;
+            letter-spacing: -0.5px;
+        }
+
+        .brand span::after {
+            content: 'V5';
+            position: absolute;
+            top: -8px;
+            right: -28px;
+            font-size: 0.6rem;
+            background: var(--btn-primary-dark);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid var(--btn-primary-light);
+            -webkit-text-fill-color: white;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .wp-button {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--btn-gradient);
+            border: none;
+            padding: 6px 16px;
+            border-radius: 40px;
+            color: white;
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: 0.2s;
+            white-space: nowrap;
+            box-shadow: 0 2px 15px rgba(196, 154, 108, 0.4);
+            flex-shrink: 0;
+        }
+
+        /* --- HERO --- */
+        .hero {
+            text-align: center;
+            margin-bottom: 1.25rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0.2rem;
+            background: linear-gradient(to right, #fef6e6, var(--btn-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+            line-height: 1.2;
+            text-shadow: 0 0 10px rgba(196, 154, 108, 0.3);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        /* --- SEARCH PANEL --- */
+        .search-panel {
+            background: rgba(36, 30, 27, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(196, 154, 108, 0.3);
+            border-radius: var(--radius-md);
+            padding: 1rem 1rem;
+            margin-bottom: 1.25rem;
+            box-shadow: var(--shadow);
+        }
+
+        .field-container {
+            position: relative;
+            margin-bottom: 0.9rem;
+        }
+
+        .field-label {
+            position: absolute;
+            top: -9px;
+            left: 10px;
+            background: var(--bg-panel);
+            padding: 0 8px;
+            font-size: 0.6rem;
+            color: var(--btn-primary-light);
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            border-left: 1px solid var(--btn-primary);
+            border-right: 1px solid var(--btn-primary);
+            z-index: 5;
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%;
+            background: rgba(10, 8, 6, 0.8);
+            border: 1.5px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: var(--font-mono);
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--btn-primary);
+            box-shadow: 0 0 15px rgba(196, 154, 108, 0.3);
+        }
+
+        /* --- SCAN BUTTON --- */
+        .btn-search {
+            width: 100%;
+            padding: 0.85rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            background: linear-gradient(145deg, #c49a6c, #9c7a5a);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 0 #5f4a38, 0 0 20px rgba(196, 154, 108, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #5f4a38, 0 0 25px rgba(196, 154, 108, 0.6);
+            letter-spacing: 4px;
+        }
+
+        .btn-search:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #5f4a38;
+        }
+
+        /* --- RESULTS CARDS --- */
+        .results-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .record-card {
+            background: rgba(44, 37, 33, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(196, 154, 108, 0.25);
+            border-radius: 14px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .card-header {
+            background: rgba(196, 154, 108, 0.1);
+            padding: 0.65rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(196, 154, 108, 0.2);
+        }
+
+        .badge {
+            background: var(--btn-gradient);
+            padding: 3px 12px;
+            border-radius: 30px;
+            font-size: 0.6rem;
+            color: white;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            box-shadow: 0 0 10px rgba(196, 154, 108, 0.3);
+        }
+
+        .card-body {
+            padding: 0.9rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .data-row {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 8px;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed rgba(196, 154, 108, 0.2);
+        }
+
+        .data-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .label {
+            color: var(--text-muted);
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            min-width: 55px;
+            max-width: 55px;
+            flex-shrink: 0;
+        }
+
+        .value-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            width: 100%;
+            gap: 8px;
+        }
+
+        .value {
+            font-family: var(--font-mono);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            word-break: break-word;
+            white-space: pre-wrap;
+            line-height: 1.4;
+            width: 100%;
+            text-align: left;
+        }
+
+        .copy-btn {
+            background: rgba(196, 154, 108, 0.15);
+            border: 1px solid rgba(196, 154, 108, 0.4);
+            color: var(--btn-primary-light);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+        }
+
+        .copy-btn:hover {
+            background: var(--btn-gradient);
+            color: white;
+        }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: var(--bg-panel);
+            border: 2px solid var(--btn-primary);
+            border-radius: 24px;
+            padding: 2rem 1.5rem;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 40px rgba(196, 154, 108, 0.3);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 1px solid var(--btn-primary);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .modal-close:hover {
+            background: var(--btn-primary);
+        }
+
+        .modal-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--btn-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            box-shadow: 0 0 30px rgba(196, 154, 108, 0.5);
+        }
+
+        .modal-icon svg {
+            width: 35px;
+            height: 35px;
+            stroke: white;
+        }
+
+        .modal-content h2 {
+            color: var(--btn-primary-light);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .modal-content p {
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .modal-btn {
+            display: inline-block;
+            background: var(--btn-gradient);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+            width: 100%;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* --- LOADER --- */
+        .loader-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+            background: rgba(36, 30, 27, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(196, 154, 108, 0.3);
+            margin: 0.5rem 0;
+        }
+
+        .spinner {
+            width: 35px;
+            height: 35px;
+            border: 2px solid rgba(196, 154, 108, 0.2);
+            border-top-color: var(--btn-primary);
+            border-bottom-color: var(--btn-primary-light);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* --- STATUS BOXES --- */
+        .status-box {
+            display: none;
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(36, 30, 27, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(196, 154, 108, 0.3);
+            border-radius: var(--radius-md);
+            margin: 0.5rem 0;
+        }
+
+        .status-box h3 {
+            color: var(--text-primary);
+            margin: 10px 0 3px;
+            font-size: 0.9rem;
+        }
+
+        .status-box p {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .status-box svg {
+            stroke: var(--btn-primary);
+            width: 35px;
+            height: 35px;
+        }
+
+        /* --- TOAST --- */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            transform: translateY(100px);
+            background: var(--btn-gradient);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 10000;
+            opacity: 0;
+            transition: 0.3s;
+            max-width: 350px;
+            margin: 0 auto;
+            font-size: 0.8rem;
+            font-weight: 600;
+            box-shadow: 0 0 30px rgba(196, 154, 108, 0.5);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.6rem;
+            border-top: 1px solid rgba(196, 154, 108, 0.2);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <!-- --- STRONG VISIBLE BROWN LINING BACKGROUND - AB CLEAR DIKHEGI --- -->
+    <div class="brown-lining"></div>
+    <div class="accent-lines"></div>
+    
+    <!-- --- SIMPLE SCAN ANIMATION --- -->
+    <div class="scan-animation">
+        <div class="scan-line"></div>
+    </div>
+
+    <!-- --- WP CHANNEL POPUP MODAL --- -->
+    <div id="wpModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal">✕</button>
+            <div class="modal-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                </svg>
+            </div>
+            <h2>Join Our WhatsApp Channel!</h2>
+            <p>A lots of good projects are coming and don't miss this opportunity!</p>
+            <a href="https://whatsapp.com/channel/0029Vb5ZICEFSAt01mUETp3z" target="_blank" class="modal-btn">Join Now</a>
+        </div>
+    </div>
+
+    <main class="app-container">
+        <!-- Navbar -->
+        <nav>
+            <div class="brand">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="2" y="2" width="20" height="20" rx="4"></rect>
+                    <line x1="8" y1="2" x2="8" y2="22"></line>
+                    <line x1="16" y1="2" x2="16" y2="22"></line>
+                </svg>
+                <span>M1 SIM DB</span>
+            </div>
+            <a href="https://whatsapp.com/channel/0029Vb5ZICEFSAt01mUETp3z" target="_blank" class="wp-button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                </svg>
+                Join Channel
+            </a>
+        </nav>
+
+        <!-- Hero -->
+        <section class="hero">
+            <h1>M1 SIM DB</h1>
+            <p class="subtitle">CLEAN & SECURE</p>
+        </section>
+
+        <!-- Search Panel -->
+        <section class="search-panel">
+            <div class="field-container">
+                <span class="field-label">TARGET NUMBER</span>
+                <input type="tel" id="phoneInput" placeholder="03XXXXXXXXX" maxlength="11" autocomplete="off" inputmode="numeric">
+            </div>
+            <button class="btn-search" id="searchBtn">SCAN M1 DATABASE</button>
+        </section>
+
+        <!-- Loader -->
+        <div id="loader" class="loader-container">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px; color: var(--btn-primary-light); font-size: 0.75rem;">SCANNING DATABASE...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="status-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+            <h3>CONNECTION FAILED</h3>
+            <p>Unable to retrieve data</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="status-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <h3>NO RECORDS FOUND</h3>
+            <p>Number not in database</p>
+        </div>
+
+        <!-- Results Grid -->
+        <div id="resultsGrid" class="results-grid"></div>
+
+        <footer>
+            M1 SIM DB · CLEAN & SECURE · PROFESSIONAL EDITION
+        </footer>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>Copied!</span>
+    </div>
+
+    <script>
+        // --- DOM ELEMENTS ---
+        const phoneInput = document.getElementById('phoneInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const resultsGrid = document.getElementById('resultsGrid');
+        const loader = document.getElementById('loader');
+        const errorState = document.getElementById('errorState');
+        const emptyState = document.getElementById('emptyState');
+        const toast = document.getElementById('toast');
+        const wpModal = document.getElementById('wpModal');
+        const closeModal = document.getElementById('closeModal');
+
+        // --- MODAL ---
+        function showWpModal() { wpModal.style.display = 'flex'; }
+        function hideWpModal() { wpModal.style.display = 'none'; }
+        closeModal.addEventListener('click', hideWpModal);
+        wpModal.addEventListener('click', (e) => { if (e.target === wpModal) hideWpModal(); });
+
+        // --- EVENT LISTENERS ---
+        searchBtn.addEventListener('click', executeSearch);
+        phoneInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') executeSearch(); });
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            e.target.value = value.slice(0, 11);
+        });
+
+        // --- API ---
+        const API_ENDPOINT = "https://howler-database-api.vercel.app/api/lookup?phone=";
+        let searchCount = 0;
+
+        async function executeSearch() {
+            const query = phoneInput.value.trim();
+            
+            if (!query || query.length < 10) {
+                showToast("Valid number required", true);
+                return;
+            }
+
+            resetUI();
+            loader.style.display = 'flex';
+            searchBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_ENDPOINT}${query}`);
+                if (!response.ok) throw new Error("API Error");
+                const data = await response.json();
+
+                if (data.success === true && data.result && data.result.length > 0) {
+                    renderRecords(data.result);
+                    
+                    searchCount++;
+                    if (searchCount === 1) {
+                        setTimeout(showWpModal, 800);
+                    }
+                } else {
+                    emptyState.style.display = 'block';
+                }
+
+            } catch (error) {
+                errorState.style.display = 'block';
+            } finally {
+                loader.style.display = 'none';
+                searchBtn.disabled = false;
+            }
+        }
+
+        function resetUI() {
+            resultsGrid.innerHTML = '';
+            errorState.style.display = 'none';
+            emptyState.style.display = 'none';
+        }
+
+        // --- RENDER FUNCTION ---
+        function renderRecords(records) {
+            records.forEach((record, index) => {
+                const card = document.createElement('div');
+                card.className = 'record-card';
+
+                const fields = [
+                    { label: "NAME", value: record.name || "N/A" },
+                    { label: "MOBILE", value: record.mobile || "N/A" },
+                    { label: "CNIC", value: record.cnic || "N/A" },
+                    { label: "ADDRESS", value: record.address || "N/A" },
+                    { label: "COUNTRY", value: record.country || "N/A" }
+                ];
+
+                let rowsHTML = fields.map(field => {
+                    let displayValue = field.value;
+                    if (field.label === "MOBILE" && displayValue.startsWith("0")) {
+                        displayValue = displayValue.substring(1);
+                    }
+                    
+                    return `
+                    <div class="data-row">
+                        <span class="label">${field.label}</span>
+                        <div class="value-group">
+                            <span class="value">${displayValue}</span>
+                            <button class="copy-btn" onclick="copyText('${displayValue.replace(/'/g, "\\'")}')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `}).join('');
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c49a6c" stroke-width="2">
+                                <rect x="2" y="2" width="20" height="20" rx="2"></rect>
+                                <line x1="7" y1="2" x2="7" y2="22"></line>
+                            </svg>
+                            <span style="color:var(--text-primary); font-weight:600; font-size:0.75rem;">RECORD #${index + 1}</span>
+                        </div>
+                        <span class="badge">SIM DB V5</span>
+                    </div>
+                    <div class="card-body">
+                        ${rowsHTML}
+                    </div>
+                `;
+
+                resultsGrid.appendChild(card);
+            });
+        }
+
+        // --- COPY FUNCTION ---
+        window.copyText = function(text) {
+            if (!text || text === "N/A") return;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("Copied!");
+            });
+        };
+
+        let toastTimeout;
+        function showToast(msg, isError = false) {
+            const span = toast.querySelector('span');
+            span.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
